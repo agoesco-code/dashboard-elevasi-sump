@@ -426,70 +426,107 @@ a { color: var(--cyan); }
 /* ======================================================================
    TANGKI DUAL — hari ini vs prediksi besok (baru, pengganti gauge lingkaran)
    ====================================================================== */
-.tank-visual {
-  position: relative;
-  width: 140px;
-  height: 220px;
+.tank-readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+}
+.tank-readout span:first-child {
+  font-family: var(--font-mono);
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--text);
+}
+.tank-readout .gauge-unit {
+  font-size: 13px;
+  color: var(--text-faint);
 }
 
-.tank-svg { width: 100%; height: 100%; }
+.tank-visual {
+  width: 100%;
+  max-width: 340px;
+}
+
+.tank-svg { display: block; width: 100%; height: auto; }
 
 .tank-shell {
   fill: var(--bg-panel-raised);
-  stroke: var(--border-soft);
+  stroke: none;
+}
+
+.tank-outline {
+  fill: none;
+  stroke: var(--border);
   stroke-width: 1.5;
 }
 
 .tank-fill {
   fill: var(--cyan);
   fill-opacity: 0.32;
-  transition: y 0.6s ease, height 0.6s ease;
+}
+
+.tank-band {
+  fill: var(--amber-fill);
+  fill-opacity: 0.28;
 }
 
 .tank-line-today {
   stroke: var(--cyan);
   stroke-width: 2.5;
-  transition: y1 0.6s ease, y2 0.6s ease;
 }
 
 .tank-line-pred {
   stroke: var(--amber);
   stroke-width: 2.5;
   stroke-dasharray: 5 4;
-  transition: y1 0.6s ease, y2 0.6s ease;
 }
 
-.tank-number {
-  position: absolute;
-  left: 0; right: 0;
-  bottom: 14px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  pointer-events: none;
-}
-
-.tank-number span:first-child {
+.tank-tick { stroke: var(--text-faint); stroke-width: 1; }
+.tank-tick-label {
   font-family: var(--font-mono);
-  font-size: 22px;
-  font-weight: 500;
-  color: var(--text);
-  background: var(--bg-panel);
-  padding: 2px 8px;
-  border-radius: 6px;
+  font-size: 11px;
+  fill: var(--text-faint);
+  text-anchor: end;
+}
+.tank-cap {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  fill: var(--text-faint);
+}
+
+.tank-leader { fill: none; stroke-width: 1.2; }
+.tank-leader-today { stroke: var(--cyan); }
+.tank-leader-pred { stroke: var(--amber); }
+
+.tank-label-title {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+}
+.tank-label-today { fill: var(--cyan); }
+.tank-label-pred { fill: var(--amber); }
+.tank-label-value {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  fill: var(--text);
 }
 
 .tank-legend {
   display: flex;
-  gap: 18px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 18px;
   font-size: 12px;
   color: var(--text-dim);
-  margin-top: 10px;
 }
 .tank-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.tank-legend span[hidden] { display: none; }
 .sw { width: 10px; height: 3px; display: inline-block; border-radius: 2px; }
 .sw-today { background: var(--cyan); }
-.sw-pred { background: var(--amber); border-bottom: 2px dashed var(--amber); background: none; height: 0; border-top: 2px dashed var(--amber); }
+.sw-pred { background: none; height: 0; border-top: 2px dashed var(--amber); }
+.sw-band { width: 14px; height: 9px; border-radius: 2px; background: var(--amber-soft); border: 1px solid var(--amber-fill); }
 
 /* ======================================================================
    GAUGE — signature element
@@ -631,48 +668,6 @@ a { color: var(--cyan); }
 }
 
 /* ======================================================================
-   SECTION 4 — Feature importance
-   ====================================================================== */
-.importance-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 6px;
-}
-
-.importance-row {
-  display: grid;
-  grid-template-columns: 190px 1fr 60px;
-  align-items: center;
-  gap: 12px;
-  font-size: 13px;
-}
-
-.importance-row .fitur-name { color: var(--text-dim); }
-
-.importance-bar-track {
-  height: 8px;
-  background: var(--bg-panel-raised);
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.importance-bar-fill {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, var(--amber), var(--cyan));
-  border-radius: 999px;
-  width: 0%;
-  transition: width 0.6s ease;
-}
-
-.importance-row .pct {
-  font-family: var(--font-mono);
-  text-align: right;
-  color: var(--text-faint);
-}
-
-/* ======================================================================
    FOOTER
    ====================================================================== */
 .site-footer {
@@ -690,7 +685,6 @@ a { color: var(--cyan); }
   .metrics-grid { grid-template-columns: repeat(2, 1fr); }
   .form-grid { grid-template-columns: 1fr; }
   .computed-grid { grid-template-columns: 1fr; }
-  .importance-row { grid-template-columns: 120px 1fr 48px; font-size: 12px; }
 }
 
 /* ======================================================================
@@ -1089,13 +1083,6 @@ a { color: var(--cyan); }
 }
 
 /* ======================================================================
-   ARAH KOEFISIEN — panel Variabel Berpengaruh (khas interpretasi Linear Regression)
-   ====================================================================== */
-.fitur-arah { display: inline-block; margin-left: 6px; font-size: 11px; }
-.fitur-arah-naik { color: var(--red); }
-.fitur-arah-turun { color: var(--cyan); }
-
-/* ======================================================================
    RENTANG DATA HISTORIS — hint di bawah input & banner peringatan ekstrapolasi
    ====================================================================== */
 .range-hint {
@@ -1173,7 +1160,6 @@ a { color: var(--cyan); }
 .metric-card { background: #fff; box-shadow: var(--shadow); }
 .form-grid label { min-width: 0; }
 .form-grid input { width: 100%; min-width: 0; }
-.tank-visual { width: 164px; height: 258px; }
 
 /* ======================================================================
    MENGISI TINGGI LAYAR — panel tiap halaman memenuhi area konten
@@ -1197,18 +1183,11 @@ a { color: var(--cyan); }
 .chart-panel { display: flex; flex-direction: column; }
 .chart-panel .chart-wrap { flex: 1; min-height: 340px; position: relative; }
 
-/* Variabel Berpengaruh: baris tersebar merata */
-.importance-panel { display: flex; flex-direction: column; }
-.importance-panel .importance-list { flex: 1; justify-content: space-evenly; }
-.importance-row { grid-template-columns: 260px 1fr 64px; }
-.importance-bar-track { height: 10px; }
-
 /* Profil ditengahkan; Peta & Prediksi mengikuti isinya */
 .profil-panel { justify-content: center; }
 .page[data-page="prediksi"].active .two-col { flex: none; }
 .page[data-page="peta"].active > .panel { flex: none; }
 .riwayat-empty { text-align: center; padding: 60px 0; }
-@media (max-width: 860px) { .importance-row { grid-template-columns: 120px 1fr 48px; } }
 
 /* Jarak vertikal dirapatkan agar halaman Prediksi muat di layar 1080p */
 .layout { padding: 22px 24px 24px; }
